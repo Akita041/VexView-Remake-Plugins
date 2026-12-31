@@ -1,0 +1,6 @@
+# VexView-Remake 进服公告 GUI
+enabled: false
+# 打开的 GUI 配置名（gui/<名字>.yml）
+gui: 'normal'
+# 是否等待 AuthMe 登录成功后再打开（需要服务器安装 AuthMe；未安装时验证完成即打开）
+wait-authme: false

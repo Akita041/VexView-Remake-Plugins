@@ -1,0 +1,46 @@
+# Gradle and generated output
+.gradle/
+build/
+out/
+bin/
+*.class
+*.launch
+/src/generated/resources/.cache/
+/repo/
+/libs/
+!/gradle/wrapper/gradle-wrapper.jar
+
+# IDE workspaces
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.metadata/
+.classpath
+.project
+/eclipse/
+
+# Local development runs and logs
+/run/
+/runs/
+/run-data/
+/run-*/
+*.log
+*.log.gz
+build_log*.txt
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+
+# Local overrides and editor backups
+/local.properties
+.env
+.env.*
+!.env.example
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

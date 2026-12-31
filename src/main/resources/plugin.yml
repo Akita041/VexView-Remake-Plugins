@@ -1,0 +1,35 @@
+name: VexView-Remake
+main: lk.vexview.Main
+version: 1.0.1
+authors: [LK520, "32313qee"]
+api-version: 1.21
+softdepend: [PlaceholderAPI, AuthMe]
+commands:
+  opengui:
+    description: Open a VexView-Remake GUI
+    usage: /opengui <player> <guifile>
+  flowview:
+    description: Send flow view message
+    usage: /flowview <player/@all> <y> <text> [fadebg]
+  sendhud:
+    description: Send HUD display
+    usage: /sendhud <type> <filename> <player/@all> <id> <time> [x] [y]
+  removehud:
+    description: Remove HUD display
+    usage: /removehud <player/@all> <id>
+  vexreload:
+    description: Reload VexView-Remake configs
+    usage: /vexreload
+  vexitem:
+    description: VexView-Remake item operations
+    usage: /vexitem <subcommand> <args...>
+  vextag:
+    description: VexView-Remake tag operations
+    usage: /vextag <add/remove/list> <world/player> [args...]
+permissions:
+  vexview.use:
+    description: Allow using VexView-Remake GUIs
+    default: true
+  vexview.admin:
+    description: Allow VexView-Remake admin commands
+    default: op

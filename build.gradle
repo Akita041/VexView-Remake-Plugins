@@ -1,0 +1,134 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'idea'
+}
+
+group = 'lk.vexview'
+version = '1.0.1'
+
+repositories {
+    // PaperMC 仓库（代理 Maven Central，含 gson/guava，国内可达）
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    // NeoForge 仓库（镜像了 Minecraft 的 gson/guava 等库，你构建模组时可达）
+    maven { url = 'https://maven.neoforged.net/releases' }
+    // 阿里云镜像（国内加速，镜像 mavenCentral）
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+    // Spigot 官方仓库
+    maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
+}
+
+// Minecraft 1.21+ 需要 Java 21
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+dependencies {
+    // Spigot API（官方，运行时由服务端提供）
+    // gson / guava 由 spigot-api 传递依赖提供，无需单独声明（避免额外下载）
+    compileOnly 'org.spigotmc:spigot-api:1.21.1-R0.1-SNAPSHOT'
+    // JetBrains 注解（@NotNull 等，已在本地缓存，无需联网）
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+}
+
+jar {
+    archiveBaseName = 'VexView-Remake'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+// arclight.izzel.io 的下载页按 last-modified 排序，包含快照构建。
+def arclightJar = file('run/arclight-neoforge.jar')
+def offline = gradle.startParameter.offline
+tasks.register('downloadArclight') {
+    group = 'run'
+    description = 'Resolve the latest Arclight NeoForge build for Minecraft 1.21.1'
+    doLast {
+        if (offline) {
+            if (!arclightJar.isFile()) throw new GradleException('本地没有 Arclight 服务端，请先联网运行 downloadArclight')
+            return
+        }
+        def openStream = { String url ->
+            def connection = new URI(url).toURL().openConnection()
+            connection.connectTimeout = 10000
+            connection.readTimeout = 30000
+            connection.inputStream
+        }
+        def checksum = { File jarFile ->
+            def digest = java.security.MessageDigest.getInstance('SHA-1')
+            jarFile.eachByte(65536) { bytes, count -> digest.update(bytes, 0, count) }
+            digest.digest().encodeHex().toString()
+        }
+        def index = 'https://files.hypoglycemia.icu/v1/files/arclight/minecraft/1.21.1/loaders/neoforge/versions-snapshot'
+        try {
+            def builds = openStream(index).withCloseable { stream ->
+                new groovy.json.JsonSlurper().parse(stream).files
+            }
+            def latest = builds.findAll { it.type == 'object' && it.permlink }
+                    .max { java.time.Instant.parse(it['last-modified']) }
+            if (!latest) throw new GradleException('官网未返回可用的 Arclight 构建')
+            def url = new URI(latest.permlink)
+            def hash = url.path.tokenize('/').last()
+            if (url.scheme != 'https' || !(hash ==~ /[a-f0-9]{40}/)) {
+                throw new GradleException('Arclight 下载链接格式异常')
+            }
+            if (arclightJar.isFile() && checksum(arclightJar) == hash) {
+                logger.lifecycle("Arclight NeoForge 1.21.1 已是最新构建 ${latest.name}")
+                return
+            }
+            arclightJar.parentFile.mkdirs()
+            def tmp = File.createTempFile('arclight-', '.part', arclightJar.parentFile)
+            try {
+                logger.lifecycle("下载 Arclight NeoForge 1.21.1 ${latest.name}")
+                openStream(latest.permlink).withCloseable { input ->
+                    tmp.withOutputStream { output -> input.transferTo(output) }
+                }
+                if (checksum(tmp) != hash) throw new GradleException('Arclight 文件校验失败，已保留旧文件')
+                new java.util.jar.JarFile(tmp).withCloseable { archive ->
+                    def version = archive.manifest.mainAttributes.getValue('Implementation-Version')
+                    if (version != "arclight-1.21.1-${latest.name}") throw new GradleException("Arclight 版本不匹配 ${version}")
+                }
+                java.nio.file.Files.move(tmp.toPath(), arclightJar.toPath(),
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } finally {
+                java.nio.file.Files.deleteIfExists(tmp.toPath())
+            }
+        } catch (IOException ex) {
+            if (!arclightJar.isFile()) throw ex
+            logger.warn("Arclight 更新失败，继续使用本地服务端 (${ex.message})")
+        }
+    }
+}
+
+// 运行 Arclight NeoForge 服务器测试（自动下载服务端 jar，无需手动）
+tasks.register('runServer', Exec) {
+    group = 'run'
+    description = 'Run Arclight NeoForge server with the plugin (auto-download)'
+    dependsOn jar, 'downloadArclight'
+    workingDir = file('run')
+    doFirst {
+        file('run/plugins').mkdirs()
+        copy {
+            from jar.archiveFile
+            into file('run/plugins')
+        }
+        // 自动同意 EULA（测试用，正式使用请自行阅读 https://aka.ms/MinecraftEULA）
+        file('run/eula.txt').write('eula=true\n')
+    }
+    standardInput = System.in
+    commandLine 'java', '-jar', 'arclight-neoforge.jar'
+}

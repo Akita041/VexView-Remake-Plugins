@@ -1,0 +1,110 @@
+# VexView-Remake AuthMe 自定义登录界面（需要服务器安装 AuthMe）
+enabled: false
+# true: 使用客户端 GUI 尺寸铺满全屏（登录界面推荐）；false: 使用下方 x/y/width/height 固定面板
+fullscreen: true
+background: '[local]login.png'
+# 仅 fullscreen: false 时使用；-1 表示居中
+x: -1
+y: -1
+width: 694
+height: 434
+textfield:
+  # 输入框背景色（16 进制 RGB / ARGB）
+  color: '3F76E4'
+  alpha: true
+
+# 界面样式（style 段全部可选；颜色格式 #AARRGGBB 或 #RRGGBB）
+# 默认布局为 split：左侧完整背景主视觉 + 右侧整高浅色表单面板。
+style:
+  # split: 左侧背景、右侧表单（推荐）；dock: 底部停靠面板
+  layout: split
+  split:
+    # 左侧背景区占屏幕宽度的比例（0.35 - 0.70）
+    ratio: 0.55
+  # split 模式默认不压暗左侧背景；dock 模式可用渐变蒙版
+  scrim: '#00000000'
+  scrim-bottom: '#00000000'
+  title:
+    color: '#FF3C372F'
+    scale: 1.5
+    bold: true
+    shadow: false
+  card:
+    # split 模式下这是右侧整高面板；dock 模式下是底部表单卡片
+    enabled: true
+    # 仅 dock 模式使用；0 表示按内容自动计算宽度
+    width: 0
+    padding: 20
+    # 表单垂直位置：bottom / center / top；split 模式默认 bottom（聊天区在上，表单在下）
+    position: bottom
+    # 仅 dock 模式使用：与屏幕边缘的间距
+    margin: 18
+    color: '#FFE9E5DC'
+    border-color: '#FF4B4A45'
+    border-width: 2
+    radius: 0
+    shadow: true
+    bevel: true
+  field:
+    width: 220
+    height: 24
+    radius: 0
+    bevel: false
+    # true: 使用原版 Minecraft 输入框贴图；false: 使用上面的颜色/倒角自绘
+    texture: true
+    background: '#C0000000'
+    focus-background: '#D9000000'
+    border: '#FFA0A0A0'
+    focus-border: '#FFD7E6FF'
+    text: '#FFFFFFFF'
+    placeholder: '#FF808080'
+  button:
+    width: 132
+    height: 24
+    gap: 10
+    radius: 0
+    bevel: true
+    # true: 使用原版 Minecraft 按钮贴图（主按钮按 primary/hover 颜色染色）；false: 自绘按钮
+    texture: true
+    primary: '#FF3B7D45'
+    primary-hover: '#FF4E9959'
+    primary-border: '#FF12301A'
+    secondary: '#FF6D6D6D'
+    secondary-hover: '#FF7A7A7A'
+    secondary-border: '#FF1E1E1E'
+    text: '#FFF5F5F5'
+    disabled: '#FF4A4A4A'
+    disabled-text: '#FFA0A0A0'
+  chat:
+    # 登录界面打开时，把最近聊天/AuthMe 提示叠加在最上层
+    enabled: true
+    # top-left / top-center / top-right / bottom-left / bottom-center / bottom-right
+    # split 模式下底对齐；offset-y 为与下方表单标题的间距（GUI 单位）
+    position: bottom-center
+    offset-x: 10
+    offset-y: 20
+    # 固定宽度（GUI 单位），不再按文字自动变宽
+    width: 180
+    fill-width: false
+    # split 布局下与表单内容同宽，按右侧面板宽度自适应，避免不同窗口占比不一致
+    match-form-width: true
+    # 消息面板从顶部边距拉伸到表单标题上方，窗口变高时由消息区吸收空白
+    fill-height: true
+    # 面板顶部留白（GUI 单位）
+    top-margin: 10
+    # 默认显示最近 8 条消息、最多 16 行、保留 60 秒
+    max-messages: 8
+    max-lines: 16
+    max-age-seconds: 60
+    padding: 4
+    line-height: 9
+    radius: 0
+    bevel: false
+    background: '#D90E1014'
+    border: '#FF3A404A'
+    shadow: false
+    text-shadow: true
+    # 留空则不显示标题
+    title: '服务器消息'
+    title-color: '#FFE6C877'
+    title-bold: true

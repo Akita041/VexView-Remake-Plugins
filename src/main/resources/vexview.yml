@@ -1,0 +1,4 @@
+#欢迎使用VexView-Remake
+#是否在切换服务器时清理所有的HUD内容，注意，这可能会导致
+#某些附属插件功能出现问题
+clearhud: false
